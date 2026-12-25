@@ -1,6 +1,6 @@
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { initDb } from './db';
-import ProductsScreen from './ProductsScreen';
+import { initDb } from './src/db';
+import ProductsScreen from './src/ProductsScreen';
 
 initDb();
 
