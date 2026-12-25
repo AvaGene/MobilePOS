@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Button, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { deleteProduct, saveProduct, searchProducts } from './src/db';
+import { deleteProduct, saveProduct, searchProducts } from './db';
 
 const peso = (c) => `₱${(c / 100).toFixed(2)}`;
 
