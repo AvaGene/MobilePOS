@@ -31,6 +31,7 @@ export default function CartScreen({ cart, setCart, onNewBarcode }) {
     last.current = { code: data, time: now };
     if (repeat) return;
 
+    console.log('[barcode] scanned:', data);
     const product = findByBarcode(data);
     if (product) return change(product, 1);
     setScanning(false);
