@@ -4,10 +4,12 @@ import { deleteProduct, saveProduct, searchProducts } from './db';
 
 const peso = (c) => `₱${(c / 100).toFixed(2)}`;
 
-export default function ProductsScreen() {
+export default function ProductsScreen({ newBarcode }) {
   const [query, setQuery] = useState('');
   const [products, setProducts] = useState(() => searchProducts());
-  const [form, setForm] = useState(null); // null = list view
+  const [form, setForm] = useState(
+    newBarcode ? { name: '', price: '', barcode: newBarcode } : null
+  ); // null = list view
 
   const refresh = (text = query) => setProducts(searchProducts(text));
   const set = (key) => (value) => setForm({ ...form, [key]: value });
