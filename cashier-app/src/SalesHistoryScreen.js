@@ -68,12 +68,19 @@ export default function SalesHistoryScreen() {
         onPress: () => {
           try {
             deleteSale(selectedSale.id);
-            setSelectedSale(null);
-            setItems([]);
-            setSales(getSales());
           } catch (error) {
             console.error('[sales] delete failed:', error);
             Alert.alert('Not deleted', 'The sale could not be deleted. Please try again.');
+            return;
+          }
+          setSelectedSale(null);
+          setItems([]);
+          setSales((current) => current.filter((sale) => sale.id !== selectedSale.id));
+          try {
+            setSales(getSales());
+          } catch (error) {
+            console.error('[sales] refresh failed after delete:', error);
+            Alert.alert('Sale deleted', 'The sale was deleted, but history could not be refreshed.');
           }
         },
       },
@@ -81,19 +88,36 @@ export default function SalesHistoryScreen() {
 
   const changeRetention = (next) => {
     if (next === retention) return;
+    const shortening = retentionDuration(next) < retentionDuration(retention);
     const apply = () => {
       try {
         setSalesRetentionDays(next);
-        if (retentionDuration(next) < retentionDuration(retention)) pruneExpiredSales();
-        setRetention(next);
-        setSales(getSales());
       } catch (error) {
         console.error('[sales] retention update failed:', error);
         Alert.alert('Not updated', 'The sales retention limit could not be changed.');
+        return;
+      }
+      setRetention(next);
+      if (shortening) {
+        try {
+          pruneExpiredSales();
+        } catch (error) {
+          console.error('[sales] immediate cleanup failed:', error);
+          Alert.alert(
+            'Retention saved',
+            'Older sales could not be removed now. Cleanup will retry the next time the app opens.'
+          );
+        }
+      }
+      try {
+        setSales(getSales());
+      } catch (error) {
+        console.error('[sales] history refresh failed:', error);
+        Alert.alert('Retention saved', 'The sales history could not be refreshed.');
       }
     };
 
-    if (retentionDuration(next) < retentionDuration(retention)) {
+    if (shortening) {
       Alert.alert(
         'Shorten sales history?',
         `Sales older than ${next} days will be permanently deleted.`,

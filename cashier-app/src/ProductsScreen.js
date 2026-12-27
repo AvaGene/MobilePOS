@@ -64,7 +64,6 @@ export default function ProductsScreen({ newBarcode, setCart }) {
   };
 
   const onBarcodeScanned = ({ data }) => {
-    console.log('[barcode] scanned for product:', data);
     setForm((current) => ({ ...current, barcode: String(data ?? '') }));
     setScanning(false);
   };
@@ -100,13 +99,14 @@ export default function ProductsScreen({ newBarcode, setCart }) {
         onPress: () => {
           try {
             deleteProduct(form.id);
-            setCart((items) => items.filter((item) => item.id !== form.id));
-            closeForm();
-            refresh();
           } catch (error) {
             console.error('[product] delete failed:', error);
             Alert.alert('Not deleted', 'The product could not be deleted. Please try again.');
+            return;
           }
+          setCart((items) => items.filter((item) => item.id !== form.id));
+          setProducts((items) => items.filter((item) => item.id !== form.id));
+          closeForm();
         },
       },
     ]);

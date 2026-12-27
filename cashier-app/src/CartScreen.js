@@ -47,7 +47,6 @@ export default function CartScreen({ cart, setCart, onNewBarcode }) {
     last.current = { code: data, time: now };
     if (repeat) return;
 
-    console.log('[barcode] scanned:', data);
     const product = findByBarcode(data);
     if (product) return change(product, 1);
     setScanning(false);
@@ -67,7 +66,15 @@ export default function CartScreen({ cart, setCart, onNewBarcode }) {
 
   const checkout = () => {
     if (paid < total) return Alert.alert('Not enough cash', `Short by ${peso(total - paid)}`);
-    saveSale(cart, total, paid);
+    try {
+      saveSale(cart, total, paid);
+    } catch (error) {
+      console.error('[checkout] save failed:', error);
+      return Alert.alert(
+        'Sale not saved',
+        'The sale could not be saved. Your cart is still available; please try again.'
+      );
+    }
     setPaymentVisible(false);
     Keyboard.dismiss();
     Alert.alert('Sale saved', `Change: ${peso(paid - total)}`);

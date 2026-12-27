@@ -56,11 +56,6 @@ export const findByBarcode = (barcode) => {
      WHERE REPLACE(TRIM(barcode), ' ', '') = ? OR REPLACE(TRIM(barcode), ' ', '') = ?`,
     [first, second]
   );
-  console.log('[barcode] lookup:', {
-    scanned: String(barcode ?? ''),
-    candidates: [first, second],
-    matched: product?.barcode ?? null,
-  });
   return product;
 };
 
@@ -70,7 +65,6 @@ export const saveProduct = ({ id, barcode, name, price }) => {
   const result = id
     ? db.runSync('UPDATE products SET barcode = ?, name = ?, price = ? WHERE id = ?', [...values, id])
     : db.runSync('INSERT INTO products (barcode, name, price) VALUES (?, ?, ?)', values);
-  console.log('[barcode] saved:', barcodeText);
   return result;
 };
 
