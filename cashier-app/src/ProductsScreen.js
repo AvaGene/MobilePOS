@@ -1,7 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Alert, BackHandler, Button, FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  Alert,
+  BackHandler,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
+import ActionButton from './components/ActionButton';
+import { colors } from './theme';
 import { deleteProduct, saveProduct, searchProducts } from './db';
 
 const peso = (c) => `₱${(c / 100).toFixed(2)}`;
@@ -13,7 +27,7 @@ export default function ProductsScreen({ newBarcode, setCart }) {
   const [products, setProducts] = useState(() => searchProducts());
   const [form, setForm] = useState(
     newBarcode != null ? { name: '', price: '', barcode: newBarcode } : null
-  ); // null = list view
+  );
   const formOpen = form !== null;
 
   useEffect(() => {
@@ -99,29 +113,76 @@ export default function ProductsScreen({ newBarcode, setCart }) {
 
   if (form) {
     return (
-      <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <KeyboardAvoidingView style={s.formScreen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView
-          style={s.formScroll}
           contentContainerStyle={s.formContent}
           keyboardShouldPersistTaps="handled"
         >
-          <TextInput style={s.input} placeholder="Name" value={form.name} onChangeText={set('name')} />
-          <TextInput style={s.input} placeholder="Price" keyboardType="decimal-pad" value={form.price} onChangeText={set('price')} />
-          <TextInput style={s.input} placeholder="Barcode (optional)" keyboardType="number-pad" value={form.barcode} onChangeText={set('barcode')} />
-          <Pressable style={s.scanButton} onPress={toggleScanner}>
-            <Ionicons name={scanning ? 'close-outline' : 'barcode-outline'} size={22} color="#fff" />
-            <Text style={s.scanButtonText}>{scanning ? 'Stop scanning' : 'Scan barcode'}</Text>
+          <Pressable style={s.backButton} onPress={closeForm}>
+            <Ionicons name="arrow-back" size={21} color={colors.main} />
+            <Text style={s.backText}>Products</Text>
           </Pressable>
-          {scanning && (
-            <CameraView
-              style={s.camera}
-              onBarcodeScanned={onBarcodeScanned}
-              barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39'] }}
+          <View style={s.formHeading}>
+            <Text style={s.heading}>{form.id ? 'Edit product' : 'New product'}</Text>
+            <Text style={s.subtitle}>Add the details for this item.</Text>
+          </View>
+          <View style={s.fieldGroup}>
+            <Text style={s.fieldLabel}>Product name</Text>
+            <TextInput
+              style={s.input}
+              placeholder="e.g. Green tea"
+              placeholderTextColor={colors.muted}
+              value={form.name}
+              onChangeText={set('name')}
             />
+          </View>
+          <View style={s.fieldGroup}>
+            <Text style={s.fieldLabel}>Price</Text>
+            <View style={s.moneyInput}>
+              <Text style={s.currency}>₱</Text>
+              <TextInput
+                style={s.moneyTextInput}
+                placeholder="0.00"
+                placeholderTextColor={colors.muted}
+                keyboardType="decimal-pad"
+                value={form.price}
+                onChangeText={set('price')}
+              />
+            </View>
+          </View>
+          <View style={s.fieldGroup}>
+            <Text style={s.fieldLabel}>Barcode <Text style={s.optional}>(optional)</Text></Text>
+            <TextInput
+              style={s.input}
+              placeholder="Enter or scan barcode"
+              placeholderTextColor={colors.muted}
+              keyboardType="number-pad"
+              value={form.barcode}
+              onChangeText={set('barcode')}
+            />
+          </View>
+          <ActionButton
+            title={scanning ? 'Stop scanning' : 'Scan barcode'}
+            iconName={scanning ? 'close-outline' : 'barcode-outline'}
+            variant="accent"
+            onPress={toggleScanner}
+          />
+          {scanning && (
+            <View style={s.cameraFrame}>
+              <CameraView
+                style={s.camera}
+                onBarcodeScanned={onBarcodeScanned}
+                barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39'] }}
+              />
+            </View>
           )}
-          <Button title="Save product" onPress={save} />
-          {form.id && <Button title="Delete product" color="#b00020" onPress={remove} />}
-          <Button title="Cancel" color="#666" onPress={closeForm} />
+          <View style={s.formActions}>
+            <ActionButton title="Save product" iconName="checkmark-circle-outline" large onPress={save} />
+            {form.id && (
+              <ActionButton title="Delete product" variant="danger" iconName="trash-outline" onPress={remove} />
+            )}
+            <ActionButton title="Cancel" variant="secondary" onPress={closeForm} />
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     );
@@ -129,22 +190,69 @@ export default function ProductsScreen({ newBarcode, setCart }) {
 
   return (
     <View style={s.screen}>
-      <TextInput style={s.input} placeholder="Search products" value={query}
-        onChangeText={(t) => { setQuery(t); refresh(t); }} />
-      <Button title="Add product" onPress={() => setForm({ name: '', price: '', barcode: '' })} />
+      <View style={s.pageHeading}>
+        <View>
+          <Text style={s.heading}>Products</Text>
+          <Text style={s.subtitle}>Keep your catalog up to date.</Text>
+        </View>
+        <Pressable style={s.addButton} onPress={() => setForm({ name: '', price: '', barcode: '' })}>
+          <Ionicons name="add" size={23} color={colors.text} />
+          <Text style={s.addButtonText}>Add</Text>
+        </Pressable>
+      </View>
+      <View style={s.searchBox}>
+        <Ionicons name="search-outline" size={21} color={colors.muted} />
+        <TextInput
+          style={s.searchInput}
+          placeholder="Search products"
+          placeholderTextColor={colors.muted}
+          value={query}
+          onChangeText={(text) => { setQuery(text); refresh(text); }}
+        />
+        {query.length > 0 && (
+          <Pressable onPress={() => { setQuery(''); refresh(''); }} accessibilityLabel="Clear product search">
+            <Ionicons name="close-circle" size={20} color={colors.muted} />
+          </Pressable>
+        )}
+      </View>
       <FlatList
         data={products}
-        keyExtractor={(p) => String(p.id)}
-        ListEmptyComponent={<Text style={s.empty}>No products found.</Text>}
-        renderItem={({ item }) => (
-          <Pressable style={s.row} onPress={() => setForm({
-            id: item.id, name: item.name, price: (item.price / 100).toFixed(2), barcode: item.barcode ?? '',
-          })}>
-            <View style={s.productInfo}>
-              <Text style={s.name}>{item.name}</Text>
-              {item.barcode && <Text style={s.barcode}>Barcode: {item.barcode}</Text>}
+        keyExtractor={(product) => String(product.id)}
+        contentContainerStyle={products.length === 0 ? s.emptyList : s.productList}
+        ListEmptyComponent={
+          <View style={s.emptyState}>
+            <View style={s.emptyIcon}>
+              <Ionicons name="pricetags-outline" size={32} color={colors.main} />
             </View>
-            <Text style={s.price}>{peso(item.price)}</Text>
+            <Text style={s.emptyTitle}>{query ? 'No products found' : 'Your catalog is empty'}</Text>
+            <Text style={s.emptyText}>
+              {query ? 'Try a different search.' : 'Add your first product to start selling.'}
+            </Text>
+          </View>
+        }
+        renderItem={({ item }) => (
+          <Pressable
+            style={s.productCard}
+            onPress={() => setForm({
+              id: item.id,
+              name: item.name,
+              price: (item.price / 100).toFixed(2),
+              barcode: item.barcode ?? '',
+            })}
+          >
+            <View style={s.productIcon}>
+              <Ionicons name="cube-outline" size={22} color={colors.main} />
+            </View>
+            <View style={s.productCopy}>
+              <Text style={s.productName}>{item.name}</Text>
+              {item.barcode
+                ? <Text style={s.barcode}>Barcode · {item.barcode}</Text>
+                : <Text style={s.barcode}>No barcode</Text>}
+            </View>
+            <View style={s.priceBadge}>
+              <Text style={s.price}>{peso(item.price)}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={19} color={colors.muted} />
           </Pressable>
         )}
       />
@@ -153,17 +261,40 @@ export default function ProductsScreen({ newBarcode, setCart }) {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, padding: 16, gap: 12 },
-  formScroll: { flex: 1 },
-  formContent: { gap: 12, paddingBottom: 16 },
-  input: { borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 12, fontSize: 16, color: '#000' },
-  scanButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 8, padding: 12, backgroundColor: '#135ba1' },
-  scanButtonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
-  camera: { height: 220, borderRadius: 8, overflow: 'hidden' },
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderColor: '#ddd' },
-  productInfo: { flex: 1 },
-  name: { fontSize: 16 },
-  barcode: { color: '#666', fontSize: 12, marginTop: 4 },
-  price: { fontSize: 16, fontWeight: '600' },
-  empty: { textAlign: 'center', color: '#666', marginTop: 24 },
+  screen: { flex: 1, gap: 14, padding: 16, backgroundColor: colors.background },
+  pageHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  heading: { color: colors.text, fontSize: 23, fontWeight: '800' },
+  subtitle: { color: colors.muted, fontSize: 14, marginTop: 4 },
+  addButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 14, paddingHorizontal: 13, backgroundColor: colors.accent },
+  addButtonText: { color: colors.text, fontWeight: '700', fontSize: 15 },
+  searchBox: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, borderRadius: 15, backgroundColor: colors.card },
+  searchInput: { flex: 1, color: colors.text, fontSize: 16, paddingVertical: 12 },
+  productList: { gap: 10, paddingBottom: 18 },
+  productCard: { minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: 11, padding: 12, borderRadius: 17, backgroundColor: colors.card },
+  productIcon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: colors.mainTint },
+  productCopy: { flex: 1 },
+  productName: { color: colors.text, fontSize: 15, fontWeight: '700' },
+  barcode: { color: colors.muted, fontSize: 12, marginTop: 4 },
+  priceBadge: { borderRadius: 11, paddingHorizontal: 9, paddingVertical: 7, backgroundColor: colors.accent },
+  price: { color: colors.text, fontSize: 13, fontWeight: '800' },
+  emptyList: { flexGrow: 1, justifyContent: 'center' },
+  emptyState: { alignItems: 'center', padding: 25 },
+  emptyIcon: { width: 68, height: 68, alignItems: 'center', justifyContent: 'center', borderRadius: 23, backgroundColor: colors.mainTint },
+  emptyTitle: { color: colors.text, fontSize: 18, fontWeight: '700', marginTop: 14 },
+  emptyText: { color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: 5 },
+  formScreen: { flex: 1, backgroundColor: colors.background },
+  formContent: { gap: 15, padding: 16, paddingBottom: 30 },
+  backButton: { minHeight: 34, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  backText: { color: colors.main, fontWeight: '700', fontSize: 15 },
+  formHeading: { marginBottom: 2 },
+  fieldGroup: { gap: 7 },
+  fieldLabel: { color: colors.text, fontSize: 14, fontWeight: '700' },
+  optional: { color: colors.muted, fontWeight: '400' },
+  input: { minHeight: 52, borderWidth: 1, borderColor: colors.border, borderRadius: 14, paddingHorizontal: 14, color: colors.text, fontSize: 16, backgroundColor: colors.card },
+  moneyInput: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 9, borderWidth: 1, borderColor: colors.border, borderRadius: 14, paddingHorizontal: 14, backgroundColor: colors.card },
+  currency: { color: colors.main, fontSize: 18, fontWeight: '700' },
+  moneyTextInput: { flex: 1, color: colors.text, fontSize: 16, paddingVertical: 12 },
+  cameraFrame: { height: 220, overflow: 'hidden', borderRadius: 17, backgroundColor: colors.text },
+  camera: { flex: 1 },
+  formActions: { gap: 10, marginTop: 3 },
 });
