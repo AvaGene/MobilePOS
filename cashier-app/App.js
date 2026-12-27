@@ -6,6 +6,7 @@ import { initDb, pruneExpiredSales } from './src/db';
 import CartScreen from './src/CartScreen';
 import ProductsScreen from './src/ProductsScreen';
 import SalesHistoryScreen from './src/SalesHistoryScreen';
+import BackupScreen from './src/BackupScreen';
 
 initDb();
 pruneExpiredSales();
@@ -51,8 +52,10 @@ export default function App() {
             <CartScreen cart={cart} setCart={setCart} onNewBarcode={(code) => open('products', code)} />
           ) : tab === 'products' ? (
             <ProductsScreen newBarcode={newBarcode} setCart={setCart} />
-          ) : (
+          ) : tab === 'sales' ? (
             <SalesHistoryScreen />
+          ) : (
+            <BackupScreen setCart={setCart} />
           )}
         </View>
         <Modal
@@ -96,6 +99,13 @@ export default function App() {
               >
                 <Ionicons name="receipt-outline" size={24} color={tab === 'sales' ? '#1677d2' : '#555'} />
                 <Text style={[s.drawerLabel, tab === 'sales' && s.activeDrawerLabel]}>Sales History</Text>
+              </Pressable>
+              <Pressable
+                style={[s.drawerItem, tab === 'backup' && s.activeDrawerItem]}
+                onPress={() => open('backup')}
+              >
+                <Ionicons name="cloud-download-outline" size={24} color={tab === 'backup' ? '#1677d2' : '#555'} />
+                <Text style={[s.drawerLabel, tab === 'backup' && s.activeDrawerLabel]}>Backup</Text>
               </Pressable>
             </Animated.View>
           </View>
