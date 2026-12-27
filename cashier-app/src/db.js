@@ -27,6 +27,11 @@ export const initDb = () =>
       price INTEGER NOT NULL,
       quantity INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+    INSERT OR IGNORE INTO app_settings (key, value) VALUES ('sales_retention_days', '30');
   `);
 
 export const searchProducts = (text = '') =>
@@ -70,6 +75,42 @@ export const saveProduct = ({ id, barcode, name, price }) => {
 };
 
 export const deleteProduct = (id) => db.runSync('DELETE FROM products WHERE id = ?', [id]);
+
+export const getSales = () =>
+  db.getAllSync('SELECT id, date, total, cash, change_due FROM sales ORDER BY date DESC');
+
+export const getSaleItems = (saleId) =>
+  db.getAllSync(
+    'SELECT id, product_id, name, price, quantity FROM sale_items WHERE sale_id = ? ORDER BY id',
+    [saleId]
+  );
+
+export const deleteSale = (id) => db.runSync('DELETE FROM sales WHERE id = ?', [id]);
+
+export const getSalesRetentionDays = () => {
+  const { value } = db.getFirstSync(
+    'SELECT value FROM app_settings WHERE key = ?',
+    ['sales_retention_days']
+  );
+  return value === 'forever' ? value : Number(value);
+};
+
+export const setSalesRetentionDays = (days) => {
+  if (![7, 30, 90, 'forever'].includes(days)) {
+    throw new RangeError('Sales retention must be 7, 30, 90, or forever.');
+  }
+  return db.runSync(
+    'UPDATE app_settings SET value = ? WHERE key = ?',
+    [String(days), 'sales_retention_days']
+  );
+};
+
+export const pruneExpiredSales = () => {
+  const days = getSalesRetentionDays();
+  if (days === 'forever') return 0;
+  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+  return db.runSync('DELETE FROM sales WHERE date < ?', [cutoff]).changes;
+};
 
 export const saveSale = (cart, total, cash) =>
   db.withTransactionSync(() => {

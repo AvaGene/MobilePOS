@@ -2,11 +2,13 @@ import { useRef, useState } from 'react';
 import { Animated, Image, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { initDb } from './src/db';
+import { initDb, pruneExpiredSales } from './src/db';
 import CartScreen from './src/CartScreen';
 import ProductsScreen from './src/ProductsScreen';
+import SalesHistoryScreen from './src/SalesHistoryScreen';
 
 initDb();
+pruneExpiredSales();
 
 export default function App() {
   const [tab, setTab] = useState('cart');
@@ -47,8 +49,10 @@ export default function App() {
         <View style={s.content}>
           {tab === 'cart' ? (
             <CartScreen cart={cart} setCart={setCart} onNewBarcode={(code) => open('products', code)} />
-          ) : (
+          ) : tab === 'products' ? (
             <ProductsScreen newBarcode={newBarcode} setCart={setCart} />
+          ) : (
+            <SalesHistoryScreen />
           )}
         </View>
         <Modal
@@ -85,6 +89,13 @@ export default function App() {
               >
                 <Ionicons name="pricetag-outline" size={24} color={tab === 'products' ? '#1677d2' : '#555'} />
                 <Text style={[s.drawerLabel, tab === 'products' && s.activeDrawerLabel]}>Products</Text>
+              </Pressable>
+              <Pressable
+                style={[s.drawerItem, tab === 'sales' && s.activeDrawerItem]}
+                onPress={() => open('sales')}
+              >
+                <Ionicons name="receipt-outline" size={24} color={tab === 'sales' ? '#1677d2' : '#555'} />
+                <Text style={[s.drawerLabel, tab === 'sales' && s.activeDrawerLabel]}>Sales History</Text>
               </Pressable>
             </Animated.View>
           </View>
