@@ -48,7 +48,7 @@ export default function App() {
           {tab === 'cart' ? (
             <CartScreen cart={cart} setCart={setCart} onNewBarcode={(code) => open('products', code)} />
           ) : (
-            <ProductsScreen newBarcode={newBarcode} />
+            <ProductsScreen newBarcode={newBarcode} setCart={setCart} />
           )}
         </View>
         <Modal
