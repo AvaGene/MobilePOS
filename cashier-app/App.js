@@ -45,7 +45,11 @@ export default function App() {
           <Pressable style={s.menuButton} onPress={() => setDrawerVisible(true)} accessibilityLabel="Open navigation menu">
             <Ionicons name="menu-outline" size={25} color={colors.white} />
           </Pressable>
-          <Image source={require('./assets/splash-icon.png')} style={s.logo} />
+          <Image
+            source={require('./assets/splash-icon.png')}
+            style={s.logo}
+            resizeMode="contain"
+          />
           <Text style={s.title}>Kwenta</Text>
         </View>
         <View style={s.content}>
@@ -77,7 +81,11 @@ export default function App() {
             <Pressable style={s.scrim} onPress={closeDrawer} />
             <Animated.View style={[s.drawer, { width: drawerWidth, transform: [{ translateX: drawerOffset }] }]}>
               <View style={s.drawerBrand}>
-                <Image source={require('./assets/splash-icon.png')} style={s.drawerLogo} />
+                <Image
+                  source={require('./assets/splash-icon.png')}
+                  style={s.drawerLogo}
+                  resizeMode="contain"
+                />
                 <Text style={s.drawerTitle}>Kwenta</Text>
               </View>
               <Pressable
@@ -120,14 +128,28 @@ const s = StyleSheet.create({
   app: { flex: 1, backgroundColor: colors.background },
   header: { height: 68, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, backgroundColor: colors.main },
   menuButton: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: colors.mainGlass },
-  logo: { width: 42, height: 42 },
+  logo: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: colors.mainTint,
+    backgroundColor: colors.background,
+  },
   title: { color: colors.white, fontSize: 23, fontWeight: '800', letterSpacing: 0.2 },
   content: { flex: 1 },
   drawerOverlay: { flex: 1, backgroundColor: colors.overlay },
   scrim: { ...StyleSheet.absoluteFillObject },
   drawer: { position: 'absolute', top: 0, bottom: 0, left: 0, paddingHorizontal: 16, paddingTop: 28, backgroundColor: colors.background, elevation: 16 },
   drawerBrand: { minHeight: 104, flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 18, paddingHorizontal: 16, borderRadius: 20, backgroundColor: colors.main },
-  drawerLogo: { width: 50, height: 50 },
+  drawerLogo: {
+    width: 50,
+    height: 50,
+    borderRadius: 15,
+    borderWidth: 1.5,
+    borderColor: colors.mainTint,
+    backgroundColor: colors.background,
+  },
   drawerTitle: { fontSize: 23, fontWeight: '800', color: colors.white },
   drawerItem: { height: 54, flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 5, paddingHorizontal: 16, borderRadius: 14 },
   activeDrawerItem: { backgroundColor: colors.mainTint },
